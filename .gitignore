@@ -1,0 +1,11 @@
+target/
+.mvn-repo/
+.jms-message-launcher/
+.vscode/
+
+*.log
+*.class
+*.tmp
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JMS Message Launcher</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <script defer src="/js/app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>JMS Message Launcher</h1>
+            <p class="sidebar-copy">Send JMS messages.</p>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main">
+            <button class="nav-link active" type="button" data-page="defaults">Defaults</button>
+            <button class="nav-link" type="button" data-page="environments">Environments</button>
+            <button class="nav-link" type="button" data-page="messages">Messages</button>
+            <button class="nav-link" type="button" data-page="sender">Sender</button>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <header class="page-header">
+            <h2 id="page-title">Defaults</h2>
+            <p id="page-description">Configure the shared default settings used to prefill environment definitions.</p>
+        </header>
+
+        <section id="page-defaults" class="page-section active">
+            <div class="panel">
+                <h3>Default Settings</h3>
+                <form id="defaults-form" class="form-grid">
+                    <label>
+                        <span>Default PROVIDER_URL</span>
+                        <input id="default-provider-url" name="providerUrl" type="text" required>
+                    </label>
+                    <label>
+                        <span>Default JNDI_FACTORY</span>
+                        <input id="default-jndi-factory" name="jndiFactory" type="text" required>
+                    </label>
+                    <label>
+                        <span>Default JMS_FACTORY</span>
+                        <input id="default-jms-factory" name="jmsFactory" type="text" required>
+                    </label>
+                    <label class="full-width">
+                        <span>Message Save Path</span>
+                        <input id="default-message-save-path" name="messageSavePath" type="text" required>
+                    </label>
+
+                    <div class="form-actions full-width">
+                        <button class="primary" type="submit">Save</button>
+                    </div>
+                    <div id="defaults-status" class="status-message full-width" aria-live="polite"></div>
+                </form>
+            </div>
+        </section>
+
+        <section id="page-environments" class="page-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Environment Form</h3>
+                    <p>Defaults are loaded into the form automatically and can be overridden for each environment.</p>
+                </div>
+                <form id="environment-form" class="form-grid">
+                    <label>
+                        <span>Name</span>
+                        <input id="environment-name" name="name" type="text" required>
+                    </label>
+                    <label>
+                        <span>PROVIDER_URL</span>
+                        <input id="environment-provider-url" name="providerUrl" type="text" required>
+                    </label>
+                    <label>
+                        <span>JNDI_FACTORY</span>
+                        <input id="environment-jndi-factory" name="jndiFactory" type="text" required>
+                    </label>
+                    <label>
+                        <span>JMS_FACTORY</span>
+                        <input id="environment-jms-factory" name="jmsFactory" type="text" required>
+                    </label>
+                    <label>
+                        <span>Username</span>
+                        <input id="environment-username" name="username" type="text">
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input id="environment-password" name="password" type="password">
+                    </label>
+
+                    <div class="form-actions full-width">
+                        <button id="environment-submit" class="primary" type="submit">Add Environment</button>
+                        <button id="environment-reset" class="secondary" type="button">Reset Form</button>
+                    </div>
+                    <div id="environment-form-status" class="status-message full-width" aria-live="polite"></div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Configured Environments</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>PROVIDER_URL</th>
+                            <th>Username</th>
+                            <th>Delete</th>
+                        </tr>
+                        </thead>
+                        <tbody id="environment-table-body"></tbody>
+                    </table>
+                </div>
+                <div id="environment-table-status" class="status-message" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section id="page-messages" class="page-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Message Form</h3>
+                    <p>Define reusable message metadata, default headers, and the default message body.</p>
+                </div>
+                <form id="message-form" class="form-grid">
+                    <label>
+                        <span>Message Name</span>
+                        <input id="message-name" name="name" type="text" required>
+                    </label>
+                    <label>
+                        <span>Queue JNDI Name</span>
+                        <input id="message-queue-jndi-name" name="queueJndiName" type="text" required>
+                    </label>
+                    <label>
+                        <span>Payload File Name</span>
+                        <input id="message-payload-file-name" name="payloadFileName" type="text" readonly>
+                    </label>
+
+                    <div class="full-width">
+                        <div class="subsection-header">
+                            <h4>Default Headers</h4>
+                            <button id="message-add-header" class="secondary" type="button">Add Header</button>
+                        </div>
+                        <div class="table-wrap compact-table">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Key</th>
+                                    <th>Value</th>
+                                </tr>
+                                </thead>
+                                <tbody id="message-headers-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <label class="full-width">
+                        <span>Default Message Body</span>
+                        <textarea id="message-body" name="defaultMessageBody" rows="14"></textarea>
+                    </label>
+
+                    <div class="form-actions full-width">
+                        <button id="message-submit" class="primary" type="submit">Add Message</button>
+                        <button id="message-reset" class="secondary" type="button">Reset Form</button>
+                    </div>
+                    <div id="message-form-status" class="status-message full-width" aria-live="polite"></div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Configured Messages</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Message Name</th>
+                            <th>Queue JNDI Name</th>
+                            <th>Payload File Name</th>
+                            <th>Delete</th>
+                        </tr>
+                        </thead>
+                        <tbody id="message-table-body"></tbody>
+                    </table>
+                </div>
+                <div id="message-table-status" class="status-message" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section id="page-sender" class="page-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Sender</h3>
+                    <p>Select an environment and message, then adjust the loaded values before sending.</p>
+                </div>
+                <form id="sender-form" class="form-grid">
+                    <label>
+                        <span>Environment</span>
+                        <select id="sender-environment" name="environmentName"></select>
+                    </label>
+                    <label>
+                        <span>PROVIDER_URL</span>
+                        <input id="sender-provider-url" name="providerUrl" type="text" placeholder="Select an environment">
+                    </label>
+                    <label>
+                        <span>JNDI_FACTORY</span>
+                        <input id="sender-jndi-factory" name="jndiFactory" type="text" placeholder="Select an environment">
+                    </label>
+                    <label>
+                        <span>JMS_FACTORY</span>
+                        <input id="sender-jms-factory" name="jmsFactory" type="text" placeholder="Select an environment">
+                    </label>
+
+                    <label>
+                        <span>Message</span>
+                        <select id="sender-message" name="messageName"></select>
+                    </label>
+                    <label>
+                        <span>Queue JNDI Name</span>
+                        <input id="sender-queue-jndi-name" name="queueJndiName" type="text" placeholder="Select a message">
+                    </label>
+                    <div class="readonly-card">
+                        <span class="readonly-label">Payload File Name</span>
+                        <span id="sender-payload-file-name" class="readonly-value">Select a message</span>
+                    </div>
+                    <label>
+                        <span>JMS Correlation ID</span>
+                        <input id="sender-correlation-id" name="correlationId" type="text" placeholder="Optional correlation ID">
+                    </label>
+
+                    <div class="full-width">
+                        <div class="subsection-header">
+                            <h4>Headers</h4>
+                            <button id="sender-add-header" class="secondary" type="button">Add Header</button>
+                        </div>
+                        <div class="table-wrap compact-table">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Key</th>
+                                    <th>Value</th>
+                                </tr>
+                                </thead>
+                                <tbody id="sender-headers-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <label class="full-width">
+                        <span>Message Body</span>
+                        <textarea id="sender-message-body" name="messageBody" rows="16"></textarea>
+                    </label>
+
+                    <div class="form-actions full-width">
+                        <button class="primary" type="submit">Send</button>
+                    </div>
+                    <div id="sender-status" class="status-message full-width" aria-live="polite"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
